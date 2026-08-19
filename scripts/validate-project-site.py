@@ -138,10 +138,52 @@ def output_path_for_url(root: Path, path: str) -> Path:
     return root / decoded.lstrip("/")
 
 
+def load_composition_runtime_paths(repository_root: Path, failures: list[str]) -> set[str]:
+    contract_path = repository_root / "deploy" / "composition-contract.json"
+    try:
+        contract = json.loads(contract_path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        fail("Missing composed-release contract", failures)
+        return set()
+    except json.JSONDecodeError as error:
+        fail(f"Invalid composed-release contract: {error}", failures)
+        return set()
+
+    if contract.get("schema_version") != 1:
+        fail("Composed-release contract must use schema_version 1", failures)
+    if contract.get("static_artifact") != "_site":
+        fail("Composed-release contract must identify _site as the static artifact", failures)
+
+    provider = contract.get("runtime_provider")
+    if provider != {
+        "repository": "James-Jennison/24Seven.FM-Onboarding",
+        "visibility": "private",
+    }:
+        fail("Composed-release contract must identify the private onboarding runtime", failures)
+
+    release_policy = contract.get("release_policy")
+    if release_policy != {
+        "requires_composed_release": True,
+        "allows_standalone_static_promotion": False,
+        "allows_production_cutover": False,
+    }:
+        fail("Composed-release contract must fail closed for standalone promotion and production", failures)
+
+    runtime_paths = contract.get("required_same_origin_paths")
+    if not isinstance(runtime_paths, list) or not runtime_paths:
+        fail("Composed-release contract must list same-origin runtime paths", failures)
+        return set()
+    if any(not isinstance(path, str) or not path.startswith("/") for path in runtime_paths):
+        fail("Composed-release runtime paths must be absolute paths", failures)
+        return set()
+    return set(runtime_paths)
+
+
 def audit() -> int:
     repository_root = Path(__file__).resolve().parent.parent
     artifact_root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repository_root / "_site"
     failures: list[str] = []
+    runtime_paths = load_composition_runtime_paths(repository_root, failures)
 
     if not artifact_root.is_dir():
         print(f"Artifact does not exist: {artifact_root}", file=sys.stderr)
@@ -244,6 +286,8 @@ def audit() -> int:
                 fail(f"Unsupported URL scheme in {source_route}: {raw_reference}", failures)
                 continue
             target_path = parsed.path
+            if target_path in runtime_paths:
+                continue
             if not target_path:
                 target_file = source_path
             elif target_path.startswith("/"):

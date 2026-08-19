@@ -26,5 +26,9 @@ boundaries. It does not deploy the website.
 
 ## Deployment boundary
 
-This repository produces a static artifact only. Webuzo, Cloudflare, DNS,
-TLS, staging, and production cutovers remain separate owner-authorized work.
+This repository preserves the existing public website, including the Tester
+Hub markup and browser-side behavior. Its protected same-origin portal routes
+are supplied by the private onboarding runtime under
+`deploy/composition-contract.json`; a static-only artifact must never replace
+that composed release. Webuzo, Cloudflare, DNS, TLS, staging, and production
+cutovers remain separate owner-authorized work.

@@ -528,6 +528,26 @@
           description: 'Open the detailed source and validation library.'
         }
       ],
+      'product-testing': [
+        {
+          selectors: ['#alpha-tester-interest'],
+          eyebrow: 'New tester',
+          title: 'Apply for Closed Alpha access',
+          description: 'Open the private application when you are ready to provide your device and testing coverage.'
+        },
+        {
+          selectors: ['#testing-tasks'],
+          eyebrow: 'Task library',
+          title: 'Browse coordinator-assigned testing tasks',
+          description: 'Open the available task bundles, their prerequisites, and their safety boundaries.'
+        },
+        {
+          selectors: ['#catalog-controls', '[data-test-empty-state]', '#start', '#listening-tests', '#member-tests', '#device-tests', '#future-tests', '#coverage', '#report', '#safety'],
+          eyebrow: 'Testing reference',
+          title: 'Open the complete test catalog and reporting guide',
+          description: 'Search cases, review detailed instructions, and consult coverage and safety guidance only when your assignment needs it.'
+        }
+      ]
     };
     const groups = layouts[section];
     if (!groups) return;
@@ -573,6 +593,82 @@
   }
 
   enhanceCompactPortal();
+
+  function enhanceAlphaTesterApplication() {
+    const form = document.querySelector('[data-alpha-tester-form]');
+    if (!form) return;
+    const status = form.querySelector('[data-alpha-tester-status]');
+    const submit = form.querySelector('[data-alpha-tester-submit]');
+    const source = form.querySelector('[data-recruitment-source]');
+    const sources = {
+      direct: 'direct',
+      'testers-community': 'testers_community',
+      betabound: 'betabound',
+      betafamily: 'betafamily',
+      other: 'other'
+    };
+    const requestedSource = new URLSearchParams(window.location.search).get('source');
+    if (source && requestedSource && sources[requestedSource]) source.value = sources[requestedSource];
+
+    if (requestedSource === 'testers-community') {
+      const replaceText = function (selector, value) {
+        const element = document.querySelector(selector);
+        if (element) element.textContent = value;
+      };
+      replaceText('[data-alpha-tester-eyebrow]', 'Testers Community Pack');
+      replaceText('[data-alpha-tester-title]', 'Opt in, then register your profile');
+      replaceText('[data-alpha-tester-description]', 'First use the Google Play closed-test opt-in link supplied in the Testers Community Pack instructions, signed in with the same Google account enrolled through Testers Community. Then register your device coverage and testing preferences here. This profile does not grant access and is not proof of Google Play opt-in, installation, or activity. Guest testing does not require a 24Seven.FM station account.');
+      replaceText('[data-alpha-tester-submit]', 'Register Testers Community profile');
+      replaceText('[data-alpha-tester-next-title]', 'Opt in, then a focused assignment');
+      const steps = document.querySelector('[data-alpha-tester-next-steps]');
+      if (steps) {
+        steps.replaceChildren();
+        [
+          'Open the Google Play closed-test opt-in link from the Testers Community Pack instructions.',
+          'Opt in with the same Google account that Testers Community enrolled for the Pack.',
+          'Register your coverage here, then use the Tester Hub for focused assignments and private feedback.'
+        ].forEach(function (step) {
+          const item = document.createElement('li');
+          item.textContent = step;
+          steps.appendChild(item);
+        });
+      }
+    }
+
+    function setStatus(message, state) {
+      if (!status) return;
+      status.textContent = message;
+      status.dataset.state = state || '';
+    }
+
+    const applicationResult = new URLSearchParams(window.location.search).get('application');
+    if (applicationResult === 'sent') setStatus(requestedSource === 'testers-community' ? 'Your Testers Community profile was sent.' : 'Your tester profile was sent.', 'success');
+    if (applicationResult === 'error') setStatus('The application could not be delivered. Please try again later.', 'error');
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      submit.disabled = true;
+      setStatus('Sending your application…', 'pending');
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form),
+        });
+        const result = await response.json();
+        if (!response.ok || result.ok !== true) throw new Error(result.message || 'The application could not be sent.');
+        form.reset();
+        setStatus(result.message, 'success');
+      } catch (error) {
+        setStatus(error && error.message ? error.message : 'The application could not be sent. Please try again.', 'error');
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+
+  enhanceAlphaTesterApplication();
 
   function enhanceArchitecture() {
     const panel = document.querySelector('[data-architecture-detail-panel]');

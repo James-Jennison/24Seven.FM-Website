@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "static_artifact": "_site",
+  "runtime_provider": {
+    "repository": "James-Jennison/24Seven.FM-Onboarding",
+    "visibility": "private"
+  },
+  "required_same_origin_paths": [
+    "/alpha-tester-interest.php",
+    "/tester-onboarding-storage.php",
+    "/tester-portal.php",
+    "/private-tester-queue.php",
+    "/turnstile-test.php"
+  ],
+  "release_policy": {
+    "requires_composed_release": true,
+    "allows_standalone_static_promotion": false,
+    "allows_production_cutover": false
+  }
+}
