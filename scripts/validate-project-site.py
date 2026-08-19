@@ -179,11 +179,40 @@ def load_composition_runtime_paths(repository_root: Path, failures: list[str]) -
     return set(runtime_paths)
 
 
+def validate_site_ownership(repository_root: Path, failures: list[str]) -> None:
+    contract_path = repository_root / "deploy" / "site-ownership.json"
+    try:
+        contract = json.loads(contract_path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        fail("Missing public-product site-ownership contract", failures)
+        return
+    except json.JSONDecodeError as error:
+        fail(f"Invalid public-product site-ownership contract: {error}", failures)
+        return
+
+    if contract.get("schema_version") != 1 or contract.get("site_role") != "public-product":
+        fail("Site-ownership contract must identify the public product", failures)
+    if contract.get("canonical_hostname") != "player.jamesjennison.net":
+        fail("Site-ownership contract must target player.jamesjennison.net", failures)
+    if contract.get("protected_live_surfaces") != [{
+        "hostname": "dev.jamesjennison.net",
+        "role": "product-development-workspace",
+        "deployment_allowed": False,
+    }]:
+        fail("Site-ownership contract must protect the development workspace", failures)
+    if contract.get("release_policy") != {
+        "requires_explicit_target": True,
+        "allows_production_cutover": False,
+    }:
+        fail("Site-ownership contract must fail closed for unapproved production cutovers", failures)
+
+
 def audit() -> int:
     repository_root = Path(__file__).resolve().parent.parent
     artifact_root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repository_root / "_site"
     failures: list[str] = []
     runtime_paths = load_composition_runtime_paths(repository_root, failures)
+    validate_site_ownership(repository_root, failures)
 
     if not artifact_root.is_dir():
         print(f"Artifact does not exist: {artifact_root}", file=sys.stderr)

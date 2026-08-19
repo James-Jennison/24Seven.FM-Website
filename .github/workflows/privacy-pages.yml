@@ -7,6 +7,7 @@ on:
       - PRIVACY.md
       - site/**
       - deploy/composition-contract.json
+      - deploy/site-ownership.json
       - docs/play-store-assets/**
       - scripts/prepare-project-site.sh
       - scripts/build-project-site.sh
@@ -18,6 +19,7 @@ on:
       - PRIVACY.md
       - site/**
       - deploy/composition-contract.json
+      - deploy/site-ownership.json
       - docs/play-store-assets/**
       - scripts/prepare-project-site.sh
       - scripts/build-project-site.sh

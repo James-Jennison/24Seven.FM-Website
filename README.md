@@ -33,5 +33,8 @@ This repository preserves the existing public website, including the Tester
 Hub markup and browser-side behavior. Its protected same-origin portal routes
 are supplied by the private onboarding runtime under
 `deploy/composition-contract.json`; a static-only artifact must never replace
-that composed release. Webuzo, Cloudflare, DNS, TLS, staging, and production
-cutovers remain separate owner-authorized work.
+that composed release. It owns the Product at `player.jamesjennison.net`, not
+the independently served Product Development Workspace at
+`dev.jamesjennison.net`; that live surface is protected by
+`deploy/site-ownership.json`. Webuzo, Cloudflare, DNS, TLS, staging, and
+production cutovers remain separate owner-authorized work.

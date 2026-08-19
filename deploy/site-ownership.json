@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "site_role": "public-product",
+  "canonical_hostname": "player.jamesjennison.net",
+  "protected_live_surfaces": [
+    {
+      "hostname": "dev.jamesjennison.net",
+      "role": "product-development-workspace",
+      "deployment_allowed": false
+    }
+  ],
+  "release_policy": {
+    "requires_explicit_target": true,
+    "allows_production_cutover": false
+  }
+}
