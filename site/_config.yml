@@ -5,7 +5,7 @@ baseurl: ""
 markdown: kramdown
 strict_front_matter: true
 timezone: America/Los_Angeles
-repository: James-Jennison/24Seven.FM-Player
+repository: James-Jennison/24Seven.FM-Website
 github_url: https://github.com/James-Jennison/24Seven.FM-Player
 master_url: https://jamesjennison.net
 status_url: https://status.jamesjennison.net
@@ -18,5 +18,3 @@ exclude:
   - .sass-cache
   - Gemfile
   - Gemfile.lock
-  # Local-only visual checkpoint fixtures; never include in the public site artifact.
-  - onboarding-workspace

@@ -15,27 +15,15 @@ fi
 docker run --rm \
   --user "$(id -u):$(id -g)" \
   -e GITHUB_WORKSPACE=/workspace \
-  -e INPUT_SOURCE=privacy-site \
+  -e INPUT_SOURCE=site \
   -e INPUT_DESTINATION=_site \
   -e INPUT_TOKEN= \
-  -e GITHUB_REPOSITORY=James-Jennison/24Seven.FM-Player \
+  -e GITHUB_REPOSITORY=James-Jennison/24Seven.FM-Website \
   -e INPUT_BUILD_REVISION="$(git -C "${repository_root}" rev-parse HEAD)" \
   -e GITHUB_API_URL=https://api.github.com \
   -e INPUT_VERBOSE=false \
   -e INPUT_FUTURE=false \
   -v "${repository_root}:/workspace" \
   "${jekyll_image}"
-
-# Jekyll intentionally excludes executable server files. The endpoint is
-# reviewed with the static artifact but runs only through the existing
-# Webuzo PHP handler after an approved deployment.
-install -m 0644 "${repository_root}/privacy-site/alpha-tester-interest.php" "${destination}/alpha-tester-interest.php"
-install -m 0644 "${repository_root}/privacy-site/tester-onboarding-storage.php" "${destination}/tester-onboarding-storage.php"
-install -m 0644 "${repository_root}/privacy-site/private-tester-queue.php" "${destination}/private-tester-queue.php"
-install -m 0644 "${repository_root}/privacy-site/tester-portal.php" "${destination}/tester-portal.php"
-install -m 0644 "${repository_root}/privacy-site/turnstile-test.php" "${destination}/turnstile-test.php"
-# The public task metadata is rendered into the workspace by Jekyll and read by
-# the protected PHP queue from this derived artifact. It contains no tester data.
-install -m 0644 "${repository_root}/privacy-site/_data/tester_tasks.json" "${destination}/assets/tester-tasks.json"
 
 printf 'Built the project site at %s\n' "${destination}"

@@ -20,17 +20,11 @@ EXPECTED_PAGES = {
     "/roadmap/": "roadmap/index.html",
     "/resources/": "resources/index.html",
     "/privacy/": "privacy/index.html",
-    "/turnstile-test/": "turnstile-test/index.html",
     "/404.html": "404.html",
 }
 REQUIRED_FILES = {
     ".htaccess",
-    "alpha-tester-interest.php",
-    "private-tester-queue.php",
-    "turnstile-test.php",
     "assets/privacy.css",
-    "assets/private-tester-queue.js",
-    "assets/tester-tasks.json",
     "assets/project.css",
     "assets/project.js",
     "assets/theme-init.js",

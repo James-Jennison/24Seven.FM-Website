@@ -3,7 +3,7 @@ set -euo pipefail
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repository_root="$(cd -- "${script_dir}/.." && pwd)"
-site_root="${repository_root}/privacy-site"
+site_root="${repository_root}/site"
 privacy_directory="${site_root}/privacy"
 privacy_page="${privacy_directory}/index.md"
 temporary_privacy=""
