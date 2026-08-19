@@ -12,6 +12,9 @@ public product, engineering, quality, roadmap, resource, and privacy content.
   assignments, protected configuration, access credentials, or authentication
   routes.
 
+See [repository ownership](docs/REPOSITORY_OWNERSHIP.md) for the exact split
+and the composed-release boundary.
+
 ## Local validation
 
 Run:
